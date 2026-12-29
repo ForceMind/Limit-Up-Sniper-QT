@@ -21,7 +21,7 @@ uv run --no-sync python -m uvicorn app.main:app --host 127.0.0.1 --port 3018
 - 管理端 [http://127.0.0.1:3018/admin/](http://127.0.0.1:3018/admin/) 默认管理员名为 `admin`。用户端 [http://127.0.0.1:3018/](http://127.0.0.1:3018/) 按设备选择桌面或移动界面，用户账户单独注册。移动端无需构建。
 - 本地开发可用 `dev.sh` 或 `dev.ps1`。容器方式在配置好根目录的 `.env` 后运行 `docker compose up --build`，默认只绑定回环地址。Windows 桌面打包入口是 `packaging/sniper.spec`，需先完成两项前端构建。
 - 不配置模型、券商或云端凭据也可构建和运行。首次启动没有行情、交易记录或历史模型。通过数据设置配置自己的行情源与授权，再同步数据。必盈使用 `BIYING_LICENSE`。扩展数据可以本地导入。自备的席位映射放在 `data/imports/lhb_seats.json`。不提供行情转售、交易建议或收益承诺。
-- 管理端选股和模型库提供五个带“示例”标识的指标规则，可结合本地行情选股、回测并查看模拟账户。示例标识使用独立的 `example_` 前缀。模型播种只创建候选，沿用模型上架校验。导入模型时也需要对应的策略实现和产物。
+- 管理端选股和模型库提供六个带“示例”标识的指标规则，可结合本地行情选股、回测并查看模拟账户。示例标识使用独立的 `example_` 前缀。模型播种只创建候选，沿用模型上架校验。导入模型时也需要对应的策略实现和产物。
 - AI 分析按需设置自己的服务地址、模型与密钥。默认限额如下。
 
 ```dotenv
@@ -42,5 +42,7 @@ AI_DAILY_MAX_CALLS=1500
 ## 验证
 
 在 `backend` 内运行 `uv run --no-sync pytest tests`。Windows 进程诊断用例需要可选的 psutil，路径保护测试需要允许创建符号链接或 NTFS 目录联接。前端在 `frontend` 内运行 `pnpm test` 和 `pnpm build`，在 `backend/user_frontend_desktop` 内运行 `pnpm build`。在根目录运行 `python scripts/check_user_frontend.py` 检查移动端内联脚本。
+
+公开版回归覆盖六个示例的策略详情与合成行情回测（`backend/tests/test_public_examples.py`），以及模型结构页所用接口的未配置、读取失败与有效报告响应（`backend/tests/test_model_structure.py`）。移动端历史成交与已清仓记录按上海自然日筛选，在根目录运行 `node --test backend/tests/mobile_dates.test.mjs` 验证跨时区和跨日边界。
 
 项目遵循 [MIT 许可证](LICENSE)。移动端随附库的许可见 [第三方声明](backend/user_frontend/static/vendor/THIRD_PARTY_LICENSES.txt)。

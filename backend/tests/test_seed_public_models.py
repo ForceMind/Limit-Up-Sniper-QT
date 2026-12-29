@@ -24,7 +24,7 @@ def test_public_examples_seed_once_and_keep_existing_model(tmp_path):
     seeds = seed_models(store, engine)
     assert {model.genome.strategy_id for model in seeds} == {
         "example_ma_golden_cross", "example_macd_golden", "example_boll_breakout",
-        "example_oversold_bounce", "example_bullish_alignment",
+        "example_oversold_bounce", "example_close_above_ma20", "example_bullish_alignment",
     }
     assert all(model.name == engine.get(model.genome.strategy_id).meta["name"] for model in seeds)
     assert not engine.has(legacy.genome.strategy_id)

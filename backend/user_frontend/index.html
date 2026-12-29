@@ -2441,6 +2441,7 @@
           pendingRequests: 0,
           signalInfo: false,
           asOf: '',
+          marketDate: '',
           clockText: '',
           clockTimer: null,
           authReady: false,
@@ -2669,8 +2670,9 @@
           return (range) => {
             if (range === 'all') return '';
             const days = { '1d': 1, '3d': 3, '7d': 7, '1m': 30 }[range] || 7;
-            const d = new Date();
-            d.setDate(d.getDate() - days);
+            // 上海自然日作为纯日期，用 UTC 日历运算避免设备时区和夏令时影响。
+            const d = new Date((this.marketDate || this.localToday()) + 'T00:00:00Z');
+            d.setUTCDate(d.getUTCDate() - days);
             return d.toISOString().slice(0, 10);
           };
         },
@@ -2944,7 +2946,7 @@
       mounted() {
         this.updateClock();
         this.clockTimer = window.setInterval(this.updateClock, 30000);
-        this.asOf = this.localToday();
+        this.asOf = this.marketDate;
         try { this.seenActions = JSON.parse(localStorage.getItem('qt_seen_actions') || '[]'); } catch (e) { this.seenActions = []; }
         const initialView = new URLSearchParams(window.location.search).get('view');
         if (['overview', 'buy', 'positions', 'deals', 'strategy', 'news'].includes(initialView)) {
@@ -2986,7 +2988,7 @@
           if (this._shouldAutoRefresh()) this.loadAll();
         };
         this._autoRefreshTimer = window.setInterval(this._tick, 60000);
-        this._onVisible = () => { this._tick(); };
+        this._onVisible = () => { this.updateClock(); this._tick(); };
         document.addEventListener('visibilitychange', this._onVisible);
       },
       beforeUnmount() {
@@ -3892,6 +3894,7 @@
           return ['overview', 'news', 'market'].includes(String(view || ''));
         },
         updateClock() {
+          this.marketDate = this.localToday();
           this.clockText = new Intl.DateTimeFormat('zh-CN', {
             timeZone: 'Asia/Shanghai',
             hour: '2-digit',

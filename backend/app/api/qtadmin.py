@@ -465,16 +465,18 @@ def model_structure(request: Request, model_id: str = Query(default="")):
         # 仅展示操作者提供的本地报告。
         import json as _json
         rp = _data_dir(request) / "nn_research.json"
-        if rp.exists():
-            try:
-                research = _json.loads(rp.read_text(encoding="utf-8"))
-                return {"kind": "nn_research_full", "name": "模型研究看板",
-                        **research}
-            except Exception as e:
-                logger.warning("nn_research.json 读取失败: %s", e)
-        return {"kind": "nn_research", "name": "模型研究看板",
-                "available": False, "layers": [], "results": {},
-                "note": "未导入本地研究报告"}
+        try:
+            research = _json.loads(rp.read_text(encoding="utf-8"))
+            if not isinstance(research, dict):
+                raise ValueError("报告应为 JSON 对象")
+        except FileNotFoundError:
+            return {"kind": "nn_research", "name": "模型研究看板",
+                    "available": False, "layers": [], "results": {},
+                    "note": "未配置模型研究报告，请先导入本地研究报告。"}
+        except (OSError, ValueError) as e:
+            logger.warning("nn_research.json 读取失败: %s", e)
+            raise HTTPException(status_code=500, detail="本地研究报告读取失败，请检查文件格式和权限") from e
+        return {"kind": "nn_research_full", "name": "模型研究看板", **research}
     from app.services.quant_models import ModelStore
     m = ModelStore(_data_dir(request)).get(model_id)
     if not m:

@@ -41,6 +41,7 @@ interface StructResp {
   score_threshold?: number; trained_at?: string; trees?: TreeNode[]
   params?: Record<string, unknown>; strategy_id?: string; max_positions?: number
   feature_labels?: Record<string, string>
+  available?: boolean
   params_total?: number; layers?: { name: string; desc: string }[]
   results?: { test_ic: Record<string, number>; test_ic_mean: number
     baseline_lgb_ic_mean: number; train_samples: number }
@@ -581,7 +582,11 @@ export function DecisionLens() {
               : struct.isLoading ? <div className="p-8 text-center text-secondary text-sm">加载中…</div>
               : struct.isError && struct.data === undefined ? <QueryFailure what="模型结构" error={struct.error} onRetry={() => void struct.refetch()} />
               : !st ? null
-              : st.kind === 'gbdt' ? (
+              : st.kind === 'nn_research' && st.available === false ? (
+                <div className="p-10 text-center text-secondary text-sm rounded-card border border-border bg-surface">
+                  {st.note || '未配置模型研究报告，请先导入本地研究报告。'}
+                </div>
+              ) : st.kind === 'gbdt' ? (
                 <div className="space-y-4">
                   <div className="rounded-card border border-border bg-surface p-4 text-xs flex flex-wrap gap-x-8 gap-y-1">
                     <span>{st.name}</span><span>树数 {st.n_trees}</span>
@@ -769,7 +774,7 @@ export function DecisionLens() {
                         <span className="text-secondary">{l.desc}</span>
                       </div>))}
                   </div>
-                  {st.results && (
+                  {st.results?.test_ic && (
                     <div className="rounded-card border border-border bg-surface p-4 text-xs">
                       <div className="text-secondary mb-2">样本外实测(RankIC, 越高选股排序能力越强)</div>
                       <div className="flex gap-6 flex-wrap">

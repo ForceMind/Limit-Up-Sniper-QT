@@ -32,7 +32,7 @@ def test_base_strategies_are_builtin_only_with_params():
     ids = {b["id"] for b in bases}
     assert ids == {
         "example_ma_golden_cross", "example_macd_golden", "example_boll_breakout",
-        "example_oversold_bounce", "example_bullish_alignment",
+        "example_oversold_bounce", "example_close_above_ma20", "example_bullish_alignment",
     }
     oversold = next(base for base in bases if base["id"] == "example_oversold_bounce")
     assert {param["id"] for param in oversold["params"]} == {"rsi_max", "vol_ratio_min"}
