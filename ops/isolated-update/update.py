@@ -194,8 +194,8 @@ def apply(host, plan, receipt, *, after_switch=None, before_restore=None):
         initial = state_check(host.state, original)
         manifest = files(host.state)
         verify("before", original, old, initial)
-        host.pull(old)
-        host.pull(new)
+        host.engine.pull(old)
+        host.engine.pull(new)
         note("registry-verified", previous=old.ref, requested=new.ref)
         host.identity(original, old)
         stopped = True

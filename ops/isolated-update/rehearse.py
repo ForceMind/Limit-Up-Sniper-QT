@@ -179,7 +179,7 @@ def negative_cases(host, plan):
     rejected = apply(host, invalid, handoff(invalid))
     need(
         rejected["result"] == "rejected" and rejected["failure"] == "registry-integrity",
-        "registry-negative",
+        "registry-negative: " + str(rejected.get("failure")),
     )
     hits["absent_digest"] = rejected["failure"]
     need(host.identity(host.target, plan.rollback) == before, "negative-touched-service")
@@ -195,7 +195,7 @@ def negative_cases(host, plan):
         and outcome["failure"] == "incomplete-state"
         and all(e["event"] != "switched" for e in outcome["events"])
         and host.identity(host.target, plan.rollback)["container"] == before["container"],
-        "unsafe-switch",
+        "unsafe-switch: " + str((outcome.get("failure"), outcome.get("recovery_error"))),
     )
     hits["missing_backup"] = {
         "failure": outcome["failure"],

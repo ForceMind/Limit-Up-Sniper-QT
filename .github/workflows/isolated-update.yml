@@ -11,7 +11,7 @@ jobs:
   exercise:
     if: >-
       github.repository == 'ForceMind/Limit-Up-Sniper-QT' && !github.event.repository.private &&
-      github.actor == 'ForceMind' && github.event.created && github.run_attempt == 1
+      github.actor == 'ForceMind' && github.event.before == '1dd8eefde1cd9641861fa26e27dc210da209e1e3' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 9
     steps:
