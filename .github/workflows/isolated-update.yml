@@ -1,0 +1,39 @@
+name: Disposable update verification
+on:
+  push:
+    branches: [verify-isolated-update]
+    paths:
+      - 'ops/isolated-update/**'
+      - '.github/workflows/isolated-update.yml'
+permissions:
+  contents: read
+jobs:
+  exercise:
+    if: >-
+      github.repository == 'ForceMind/Limit-Up-Sniper-QT' && !github.event.repository.private &&
+      github.actor == 'ForceMind' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ops/isolated-update/
+      - name: Offline guards
+        run: /usr/bin/python3 -B -m unittest discover -v -s ops/isolated-update
+      - name: Extract the distribution registry in disposable storage
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          if ! apt-get download docker-registry; then
+            sudo apt-get -qq update
+            apt-get download docker-registry
+          fi
+          dpkg-deb -x docker-registry_*.deb ./lab-registry
+          test -x ./lab-registry/usr/bin/docker-registry
+      - name: Loopback push, pull, upgrade and post-switch rollback
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -B ops/isolated-update/rehearse.py --registry-bin "$RUNNER_TEMP/lab-registry/usr/bin/docker-registry"
