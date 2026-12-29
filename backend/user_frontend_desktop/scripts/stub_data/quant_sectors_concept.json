@@ -1,0 +1,19 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "available": true,
+  "kind": "concept",
+  "top": [
+    {
+      "sector": "示例概念A",
+      "chg": 1.2,
+      "count": 6
+    }
+  ],
+  "bottom": [
+    {
+      "sector": "示例概念B",
+      "chg": -0.6,
+      "count": 4
+    }
+  ]
+}

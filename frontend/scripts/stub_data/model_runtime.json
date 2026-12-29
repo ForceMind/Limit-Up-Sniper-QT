@@ -1,0 +1,114 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "models": [
+    {
+      "id": "demo-model-1",
+      "name": "MA 金叉 · 示例",
+      "source": "manual",
+      "status": "running",
+      "listed": true,
+      "strategy_id": "example_ma_golden_cross",
+      "model_kind": "daily",
+      "initial_capital": 50000.0,
+      "cash": 48524.0,
+      "positions": [
+        {
+          "code": "000001",
+          "symbol": "sz.000001",
+          "name": "示例股票A",
+          "qty": 100,
+          "entry_date": "2025-06-04",
+          "entry_price": 15.0,
+          "cost_price": 15.0,
+          "last_price": 15.5,
+          "cost_amount": 1502.0,
+          "available_qty": 100
+        }
+      ],
+      "created_at": "2025-06-04T09:00:00",
+      "listed_at": "2025-06-05T09:00:00",
+      "updated_at": "2025-06-05T15:00:00",
+      "training": {
+        "data_start": "2025-06-04",
+        "data_end": "2025-06-05"
+      }
+    },
+    {
+      "id": "demo-model-2",
+      "name": "MACD 金叉 · 示例",
+      "source": "manual",
+      "status": "running",
+      "listed": true,
+      "strategy_id": "example_macd_golden",
+      "model_kind": "daily",
+      "initial_capital": 50000.0,
+      "cash": 50000.0,
+      "positions": [],
+      "created_at": "2025-06-04T09:00:00",
+      "listed_at": "2025-06-05T09:00:00",
+      "updated_at": "2025-06-05T15:00:00",
+      "training": {
+        "data_start": "2025-06-04",
+        "data_end": "2025-06-05"
+      }
+    },
+    {
+      "id": "demo-model-3",
+      "name": "布林上轨突破 · 示例",
+      "source": "manual",
+      "status": "running",
+      "listed": true,
+      "strategy_id": "example_boll_breakout",
+      "model_kind": "daily",
+      "initial_capital": 50000.0,
+      "cash": 50000.0,
+      "positions": [],
+      "created_at": "2025-06-04T09:00:00",
+      "listed_at": "2025-06-05T09:00:00",
+      "updated_at": "2025-06-05T15:00:00",
+      "training": {
+        "data_start": "2025-06-04",
+        "data_end": "2025-06-05"
+      }
+    },
+    {
+      "id": "demo-model-4",
+      "name": "RSI 超卖反弹 · 示例",
+      "source": "manual",
+      "status": "candidate",
+      "listed": false,
+      "strategy_id": "example_oversold_bounce",
+      "model_kind": "daily",
+      "initial_capital": 50000.0,
+      "cash": 50000.0,
+      "positions": [],
+      "created_at": "2025-06-04T09:00:00",
+      "listed_at": "",
+      "updated_at": "2025-06-05T15:00:00",
+      "training": {
+        "data_start": "2025-06-04",
+        "data_end": "2025-06-05"
+      }
+    },
+    {
+      "id": "demo-model-5",
+      "name": "均线多头排列 · 示例",
+      "source": "manual",
+      "status": "candidate",
+      "listed": false,
+      "strategy_id": "example_bullish_alignment",
+      "model_kind": "daily",
+      "initial_capital": 50000.0,
+      "cash": 50000.0,
+      "positions": [],
+      "created_at": "2025-06-04T09:00:00",
+      "listed_at": "",
+      "updated_at": "2025-06-05T15:00:00",
+      "training": {
+        "data_start": "2025-06-04",
+        "data_end": "2025-06-05"
+      }
+    }
+  ],
+  "market_regime": {}
+}

@@ -1,0 +1,19 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "months": [
+    "2025-06"
+  ],
+  "items": [
+    {
+      "ts": "2025-06-04T09:00:00",
+      "action": "model_created",
+      "actor": "store",
+      "detail": {
+        "model_id": "demo-model-1",
+        "name": "MA 金叉 · 示例",
+        "status": "running",
+        "listed": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+*.sh text eol=lf
+backend/user_frontend/static/vendor/*.js -text
+backend/user_frontend/index.html text eol=lf
+backend/user_frontend/static/**/*.css text eol=lf

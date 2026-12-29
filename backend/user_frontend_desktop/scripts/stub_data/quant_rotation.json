@@ -1,0 +1,36 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "available": true,
+  "as_of": "2025-06-05",
+  "prev_date": "2025-06-04",
+  "industries": 2,
+  "inflow": [
+    {
+      "industry": "示例产业A",
+      "chg_today": 0.012,
+      "chg_prev": 0.001,
+      "rank_today": 1,
+      "rank_prev": 2,
+      "rank_delta": 1,
+      "count": 6
+    }
+  ],
+  "outflow": [
+    {
+      "industry": "示例产业B",
+      "chg_today": -0.006,
+      "chg_prev": 0.008,
+      "rank_today": 2,
+      "rank_prev": 1,
+      "rank_delta": -1,
+      "count": 4
+    }
+  ],
+  "shifts": [
+    {
+      "from": "示例产业B",
+      "to": "示例产业A",
+      "note": "示例排名互换"
+    }
+  ]
+}

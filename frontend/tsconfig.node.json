@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "composite": true,
+    // 2026-08-09 审查发现: composite=true 但没设 noEmit, 于是本地跑 `tsc -b`(项目引用
+    // 构建)会真的把 vite.config.ts 编译成 vite.config.js + .d.ts 落在同目录, 且曾被
+    // 误 commit 进仓库 —— 造成"改了 .ts 但忘了重新编译, Vite 可能继续读旧 .js"的双真源
+    // 风险(Vite 解析配置文件时 .js 候选先于 .ts)。composite 项目引用仍需要产出 .d.ts
+    // 给引用方读类型, 但 declarationDir 把它挪出源码目录, 不再和 .ts 源文件混在一起。
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "declarationDir": "node_modules/.tsbuildinfo-decls"
+  },
+  "include": ["vite.config.ts"]
+}

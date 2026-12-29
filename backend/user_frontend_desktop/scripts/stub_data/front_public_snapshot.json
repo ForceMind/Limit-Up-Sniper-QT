@@ -1,0 +1,107 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "news": {
+    "items": [
+      {
+        "id": "demo-news",
+        "time": "2025-06-05 14:20:00",
+        "source": "示例数据",
+        "sources": [
+          "示例数据"
+        ],
+        "source_count": 1,
+        "title": "示例产业发布新的季度报告",
+        "text": "这是一条为界面演示编写的合成消息。",
+        "content": "这是一条为界面演示编写的合成消息。"
+      }
+    ],
+    "events": [
+      {
+        "event_id": "demo-event",
+        "time": "2025-06-05 14:20:00",
+        "date": "2025-06-05",
+        "source": "示例数据",
+        "title": "示例产业发布新的季度报告",
+        "text": "这是一条为界面演示编写的合成消息。",
+        "reason": "示例事件关联测试",
+        "code": "000001",
+        "name": "示例股票A",
+        "codes": [
+          "000001"
+        ],
+        "names": [
+          "示例股票A"
+        ],
+        "sentiment": 1,
+        "impact_score": 75,
+        "ai_score": 75,
+        "event_type": "示例事件",
+        "industry": "示例产业"
+      }
+    ],
+    "count": 1,
+    "total_count": 1,
+    "requested_date": "2025-06-05",
+    "data_date": "2025-06-05",
+    "has_requested_date_data": true
+  },
+  "market_sentiment": {
+    "label": "中性",
+    "score": 52,
+    "regime": "neutral",
+    "up_down_ratio_5d": 1.21
+  },
+  "market_breadth": {
+    "as_of": "2025-06-05",
+    "total": 100,
+    "advance": 58,
+    "decline": 40,
+    "limit_up": 5,
+    "limit_down": 2,
+    "strength": 52,
+    "source": "示例数据",
+    "data_ts": 1749104400,
+    "data_stale": true
+  },
+  "jobs": {
+    "scheduler": {
+      "enabled": false,
+      "status": "idle",
+      "market_open": false,
+      "next_news_fetch_at": ""
+    }
+  },
+  "history_notice": {},
+  "as_of": "2025-06-05",
+  "app_version": "stub",
+  "status_payload": {
+    "frontend_version": "stub",
+    "data_date": "2025-06-05",
+    "news_count": 1
+  },
+  "recommendations": {
+    "items": [],
+    "requires_login": true
+  },
+  "strategy_models": {
+    "items": [],
+    "requires_login": true
+  },
+  "trading_account": {
+    "total_asset": 0,
+    "cash": 0,
+    "market_value": 0,
+    "total_pnl": 0,
+    "return_pct": 0,
+    "positions": [],
+    "deals": [],
+    "requires_login": true
+  },
+  "logs": {
+    "items": []
+  },
+  "frontend_profile": {},
+  "subscriptions": [],
+  "followed_model": {},
+  "model_readiness": {}
+}

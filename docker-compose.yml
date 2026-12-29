@@ -1,0 +1,37 @@
+services:
+  app:
+    image: ${QT_IMAGE:-qt-local:0.1.349}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BACKEND_EXTRAS: ${BACKEND_EXTRAS:-}
+        USE_CN_MIRROR: ${USE_CN_MIRROR:-0}
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${PORT:-3018}:3018"
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Shanghai
+      DATA_DIR: /app/data
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1,::1}
+      TRUST_CF_CONNECTING_IP: ${TRUST_CF_CONNECTING_IP:-0}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+    volumes:
+      - ./data:/app/data
+      - ./qt-transfer:/app/qt-transfer
+      - ./tiers.yaml:/app/tiers.yaml:ro
+    mem_limit: 2200m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3018/health', timeout=8)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 90s

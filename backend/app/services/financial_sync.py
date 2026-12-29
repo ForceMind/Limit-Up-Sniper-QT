@@ -1,0 +1,405 @@
+"""财务数据独立同步服务。
+
+解耦于 K-line 管道, 自有调度 + 自有存储。
+能力门控: Cap.FINANCIAL (Expert 套餐)
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import threading
+from datetime import UTC, datetime
+from pathlib import Path
+
+import polars as pl
+
+from app.datacore.capabilities import Cap, CapabilitySet
+
+logger = logging.getLogger(__name__)
+
+# 每个 API 请求最多 100 个标的
+_BATCH_SIZE = 100
+
+# 4 张财务表
+FINANCIAL_TABLES = ("metrics", "income", "balance_sheet", "cash_flow")
+
+
+# ================================================================
+# 同步函数
+# ================================================================
+
+def _get_symbols(data_dir: Path) -> list[str]:
+    """从 instruments 表获取标的列表。"""
+    inst_path = data_dir / "instruments" / "instruments.parquet"
+    if not inst_path.exists():
+        return []
+    try:
+        df = pl.read_parquet(inst_path, columns=["symbol"])
+        return df["symbol"].to_list()
+    except Exception as e:
+        logger.warning("读取 instruments 失败: %s", e)
+        return []
+
+
+def _sync_table(
+    table: str,
+    symbols: list[str],
+    data_dir: Path,
+    capset: CapabilitySet,
+    latest_only: bool = True,
+) -> int:
+    """同步单张财务表。返回写入的行数。"""
+    if not capset.has(Cap.FINANCIAL):
+        logger.info("sync_%s 跳过: 无 FINANCIAL 能力", table)
+        return 0
+    if not symbols:
+        logger.warning("sync_%s 跳过: 无标的列表", table)
+        return 0
+
+    # ---- 必盈分支: 走 provider 中间层统一入口 get_financials, 节流<=20/s(限3000/分) ----
+    from app.config import settings as _settings
+    if (getattr(_settings, "data_provider", "") or "").strip().lower() not in ("", "legacy"):
+        import time as _time
+
+        from app.data_providers.registry import get_provider
+        _prov = get_provider(getattr(_settings, "data_provider", "biying"))
+        _get_fin = getattr(_prov, "get_financials", None)
+        if _get_fin is None:
+            logger.warning("provider %s 无 get_financials, 跳过财务同步", getattr(_prov, "name", "?"))
+            return 0
+        recs: list[dict] = []
+        for _i, _sym in enumerate(symbols):
+            _rows = _get_fin(_sym, table)
+            if latest_only and _rows:
+                _rows = _rows[:1]
+            for _r in _rows:
+                if isinstance(_r, dict):
+                    _r["symbol"] = _sym
+                    recs.append(_r)
+            if _i % 20 == 19:
+                _time.sleep(1.0)   # 20只/秒 → 1200/分, 稳在3000/分内
+        if not recs:
+            return 0
+        _df = pl.DataFrame(recs, infer_schema_length=None)
+        out_dir = data_dir / "financials" / table
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _df.write_parquet(out_dir / "part.parquet")
+        logger.info("sync_%s(biying) 完成: %d 条记录", table, len(_df))
+        return len(_df)
+
+    from app.datacore.client import get_client
+    tf = get_client()
+
+    # 分批拉取
+    api_method = {
+        "metrics": tf.financials.metrics,
+        "income": tf.financials.income,
+        "balance_sheet": tf.financials.balance_sheet,
+        "cash_flow": tf.financials.cash_flow,
+    }[table]
+
+    all_records: list[dict] = []
+    total_batches = (len(symbols) + _BATCH_SIZE - 1) // _BATCH_SIZE
+
+    for i in range(0, len(symbols), _BATCH_SIZE):
+        chunk = symbols[i : i + _BATCH_SIZE]
+        batch_num = i // _BATCH_SIZE + 1
+        try:
+            data = api_method(chunk, latest=latest_only)
+
+            if isinstance(data, dict):
+                for sym, records in data.items():
+                    if isinstance(records, list):
+                        for rec in records:
+                            if isinstance(rec, dict):
+                                rec["symbol"] = sym
+                                all_records.append(rec)
+            logger.debug("sync_%s 批次 %d/%d: %d 条记录", table, batch_num, total_batches, len(data) if isinstance(data, dict) else 0)
+        except Exception as e:
+            logger.warning("sync_%s 批次 %d/%d 失败: %s", table, batch_num, total_batches, e)
+
+    if not all_records:
+        return 0
+
+    df = pl.DataFrame(all_records)
+    if df.is_empty():
+        return 0
+
+    # 确保 symbol 列存在
+    if "symbol" not in df.columns:
+        return 0
+
+    # 写入 Parquet (全量覆盖)
+    out_dir = data_dir / "financials" / table
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = out_dir / "part.parquet"
+    df.write_parquet(out_file)
+
+    logger.info("sync_%s 完成: 已写入 %d 条记录", table, len(df))
+    return len(df)
+
+
+def sync_metrics(data_dir: Path, capset: CapabilitySet) -> int:
+    """同步核心财务指标 (metrics)。"""
+    symbols = _get_symbols(data_dir)
+    return _sync_table("metrics", symbols, data_dir, capset, latest_only=True)
+
+
+def sync_income(data_dir: Path, capset: CapabilitySet) -> int:
+    """同步利润表。"""
+    symbols = _get_symbols(data_dir)
+    return _sync_table("income", symbols, data_dir, capset, latest_only=True)
+
+
+def sync_balance_sheet(data_dir: Path, capset: CapabilitySet) -> int:
+    """同步资产负债表。"""
+    symbols = _get_symbols(data_dir)
+    return _sync_table("balance_sheet", symbols, data_dir, capset, latest_only=True)
+
+
+def sync_cash_flow(data_dir: Path, capset: CapabilitySet) -> int:
+    """同步现金流量表。"""
+    symbols = _get_symbols(data_dir)
+    return _sync_table("cash_flow", symbols, data_dir, capset, latest_only=True)
+
+
+def sync_all(data_dir: Path, capset: CapabilitySet) -> dict[str, int]:
+    """同步所有财务表。返回 {table: rows}。"""
+    if not capset.has(Cap.FINANCIAL):
+        logger.info("sync_all 财务同步跳过: 无 FINANCIAL 能力")
+        return {}
+
+    symbols = _get_symbols(data_dir)
+    results: dict[str, int] = {}
+    for table in FINANCIAL_TABLES:
+        results[table] = _sync_table(table, symbols, data_dir, capset, latest_only=True)
+
+    # 同步完成后注册 DuckDB 视图
+    _refresh_financials_views(data_dir)
+
+    return results
+
+
+# ================================================================
+# DuckDB 视图
+# ================================================================
+
+def _refresh_financials_views(data_dir: Path) -> None:
+    """刷新财务表 DuckDB 视图 (在 DataStore.db 上注册)。"""
+    d = data_dir.as_posix()
+    views = {
+        "financials_metrics": f"{d}/financials/metrics/*.parquet",
+        "financials_income": f"{d}/financials/income/*.parquet",
+        "financials_balance_sheet": f"{d}/financials/balance_sheet/*.parquet",
+        "financials_cash_flow": f"{d}/financials/cash_flow/*.parquet",
+    }
+    for name, path in views.items():
+        out = data_dir / "financials" / name.replace("financials_", "") / "part.parquet"
+        if not out.exists():
+            continue
+        # 视图注册需要由 DataStore 完成,这里只做日志
+        logger.debug("财务 parquet 就绪: %s (%d 行)", name, out.stat().st_size)
+
+
+def get_financial_df(data_dir: Path, table: str) -> pl.DataFrame:
+    """读取本地财务 Parquet。"""
+    path = data_dir / "financials" / table / "part.parquet"
+    if not path.exists():
+        return pl.DataFrame()
+    try:
+        return pl.read_parquet(path)
+    except Exception as e:
+        logger.warning("读取 financials/%s 失败: %s", table, e)
+        return pl.DataFrame()
+
+
+# ================================================================
+# 调度器
+# ================================================================
+
+class FinancialScheduler:
+    """独立调度器: 每周同步 metrics, 每季度同步三张报表。"""
+
+    def __init__(self) -> None:
+        self._task: asyncio.Task | None = None
+        self._running = False
+        self._data_dir: Path | None = None
+        self._capset: CapabilitySet | None = None
+        self._lock = threading.Lock()
+        self._last_sync: dict[str, str] = {}  # {table: iso_timestamp}
+        # 手动同步(run_now)是否正在进行。前端据此显示"同步中"并防重复点击。
+        self._is_syncing = False
+
+    def start(self, data_dir: Path, capset: CapabilitySet, *, auto_schedule: bool = False) -> None:
+        '初始化调度器，并按需启动周期同步后台任务'
+
+
+        self._data_dir = data_dir
+        self._capset = capset
+        if not capset.has(Cap.FINANCIAL):
+            logger.info("FinancialScheduler 跳过: 无 FINANCIAL 能力")
+            return
+        # 从持久化恢复上次同步时间: 重启后前端仍能显示真实最后同步时间,而非"尚未同步"
+        try:
+            from app.services import preferences
+            restored = dict(preferences.get_financial_sync_times())
+            # 老用户迁移兜底: 若某表在 preferences 无记录但 parquet 已存在(升级前同步过),
+            # 用 parquet 文件的修改时间作为同步时间并补写持久化。
+            for table in FINANCIAL_TABLES:
+                if table in restored:
+                    continue
+                parquet = data_dir / "financials" / table / "part.parquet"
+                if parquet.exists():
+                    mtime = datetime.fromtimestamp(parquet.stat().st_mtime, tz=UTC).isoformat()
+                    restored[table] = mtime
+                    preferences.set_financial_sync_time(table, mtime)
+                    logger.info("FinancialScheduler 已用 parquet mtime 回填 %s 的 last_sync", table)
+            self._last_sync = restored
+            if self._last_sync:
+                logger.info("FinancialScheduler 已恢复 last_sync: %s", list(self._last_sync.keys()))
+        except Exception as e:
+            logger.warning("恢复 financial_sync_times 失败: %s", e)
+
+        if not auto_schedule:
+            # 仅初始化 (手动同步用), 不启动周期任务。
+            logger.info("FinancialScheduler 已初始化 (自动调度关闭; 仅手动同步)")
+            return
+
+        self._running = True
+        self._task = asyncio.create_task(self._run_loop())
+        logger.info("FinancialScheduler 已启动 (自动调度开启)")
+
+    def _record_sync(self, table: str) -> None:
+        """记录一张表的同步完成时间: 更新内存 + 持久化到 preferences.json。
+
+        持久化确保即使重启,前端 /status 仍返回真实的最后同步时间,
+        不会错误地显示"尚未同步"。
+        """
+        ts = datetime.now(UTC).isoformat()
+        self._last_sync[table] = ts
+        try:
+            from app.services import preferences
+            preferences.set_financial_sync_time(table, ts)
+        except Exception as e:
+            logger.warning("持久化 financial_sync_time(%s) 失败: %s", table, e)
+
+    def update_capabilities(self, capset: CapabilitySet) -> None:
+        '刷新调度器持有的能力集'
+        prev = self._capset
+        self._capset = capset
+        had = bool(prev) and prev.has(Cap.FINANCIAL)
+        now = capset.has(Cap.FINANCIAL)
+        if had != now:
+            logger.info(
+                "FinancialScheduler 能力集已更新: FINANCIAL %s -> %s", had, now
+            )
+
+    def stop(self) -> None:
+        self._running = False
+        if self._task:
+            self._task.cancel()
+            self._task = None
+        logger.info("FinancialScheduler 已停止")
+
+    async def _run_loop(self) -> None:
+        """每周执行一次 metrics 同步。"""
+        try:
+            while self._running:
+                # 首次启动等 60s, 之后每 7 天执行一次
+                await asyncio.sleep(60)
+                if not self._running:
+                    break
+
+
+                try:
+                    rows = await asyncio.to_thread(sync_metrics, self._data_dir, self._capset)
+                    self._record_sync("metrics")
+                    logger.info("FinancialScheduler: metrics 已同步, %d 行", rows)
+                except Exception as e:
+                    logger.warning("FinancialScheduler: metrics 同步失败: %s", e)
+
+                # 等待下一次 (7天)
+                for _ in range(7 * 24 * 60):  # 每分钟检查一次 _running
+                    if not self._running:
+                        break
+                    await asyncio.sleep(60)
+
+        except asyncio.CancelledError:
+            pass
+
+    def _run_body(self, table: str | None) -> dict[str, int]:
+        '同步逻辑本体(不加锁,假设调用方已持有 _is_syncing)'
+        if table:
+            fn = {
+                "metrics": sync_metrics,
+                "income": sync_income,
+                "balance_sheet": sync_balance_sheet,
+                "cash_flow": sync_cash_flow,
+            }.get(table)
+            if not fn:
+                return {}
+            rows = fn(self._data_dir, self._capset)
+            self._record_sync(table)
+            return {table: rows}
+        # 全部同步
+        symbols = _get_symbols(self._data_dir)
+        result: dict[str, int] = {}
+        for t in FINANCIAL_TABLES:
+            result[t] = _sync_table(t, symbols, self._data_dir, self._capset, latest_only=True)
+            self._record_sync(t)
+        _refresh_financials_views(self._data_dir)
+        return result
+
+    def run_now(self, table: str | None = None) -> dict[str, int]:
+        '同步执行一次同步(阻塞调用线程)'
+        if not self._capset or not self._capset.has(Cap.FINANCIAL):
+            return {}
+        with self._lock:
+            if self._is_syncing:
+                logger.info("财务同步跳过: 已有同步在进行中")
+                return {"_skipped": 1}
+            self._is_syncing = True
+        try:
+            return self._run_body(table)
+        finally:
+            with self._lock:
+                self._is_syncing = False
+
+    def trigger(self, table: str | None = None) -> dict[str, int]:
+        '触发一次同步(非阻塞,立即返回)'
+        if not self._capset or not self._capset.has(Cap.FINANCIAL):
+            return {"started": False, "reason": "no FINANCIAL capability"}
+        with self._lock:
+            if self._is_syncing:
+                logger.info("财务同步触发被跳过: 已有同步在进行中")
+                return {"started": False, "reason": "already running"}
+            # 持锁置位:保证 trigger 返回前 syncing 已为 True
+            self._is_syncing = True
+
+        def _bg() -> None:
+            try:
+                self._run_body(table)
+            except Exception as e:
+                logger.exception("后台财务同步失败: %s", e)
+            finally:
+                with self._lock:
+                    self._is_syncing = False
+
+        t = threading.Thread(target=_bg, name="financial-sync", daemon=True)
+        t.start()
+        logger.info("财务同步已在后台触发: table=%s", table or "all")
+        return {"started": True}
+
+    @property
+    def is_syncing(self) -> bool:
+        """手动同步是否正在进行(供 /status 返回,前端据此显示"同步中")。"""
+        with self._lock:
+            return self._is_syncing
+
+    @property
+    def last_sync(self) -> dict[str, str]:
+        return dict(self._last_sync)
+
+
+# 全局单例
+financial_scheduler = FinancialScheduler()

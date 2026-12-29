@@ -1,0 +1,11 @@
+{
+  "name": "user-frontend-tailwind-build",
+  "private": true,
+  "description": "只用来离线预编译 user_frontend/index.html 的 Tailwind CSS —— 不是运行时依赖, 不会被 Docker/uvicorn 引用。跟 static/vendor/ 下 Vue/marked/DOMPurify 是同一个套路: 本地跑一次, 产物提交进 git, 部署机不装 Node。",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}

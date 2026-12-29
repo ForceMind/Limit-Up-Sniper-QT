@@ -1,0 +1,47 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "model_id": "example-model",
+  "model_name": "示例模型",
+  "items": [
+    {
+      "action_id": "stub-4",
+      "date": "2026-09-10",
+      "code": "000002",
+      "name": "示例股票C",
+      "side": "SELL",
+      "qty": 10000,
+      "price": 10.0,
+      "reason": "示例: 组合目标权重降为 0, 全部卖出"
+    },
+    {
+      "action_id": "stub-3",
+      "date": "2026-09-03",
+      "code": "000002",
+      "name": "示例股票C",
+      "side": "BUY",
+      "qty": 10000,
+      "price": 8.0,
+      "reason": "示例: 打分进入前 10, 按目标权重建仓"
+    },
+    {
+      "action_id": "stub-2",
+      "date": "2026-09-02",
+      "code": "600000",
+      "name": "示例股票B",
+      "side": "BUY",
+      "qty": 20000,
+      "price": 15.0,
+      "reason": "示例: 打分进入前 10, 按目标权重建仓"
+    },
+    {
+      "action_id": "stub-1",
+      "date": "2026-09-01",
+      "code": "000001",
+      "name": "示例股票A",
+      "side": "BUY",
+      "qty": 10000,
+      "price": 10.0,
+      "reason": "示例: 打分进入前 10, 按目标权重建仓"
+    }
+  ]
+}

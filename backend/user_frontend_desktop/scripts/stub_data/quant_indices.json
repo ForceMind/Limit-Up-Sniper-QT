@@ -1,0 +1,18 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "rows": [
+    {
+      "symbol": "sh.000001",
+      "name": "示例指数",
+      "date": "2025-06-05",
+      "last_price": 1014.0,
+      "close": 1014.0,
+      "prev_close": 1000.0,
+      "change_amount": 14.0,
+      "change_pct": 0.014,
+      "source": "示例数据"
+    }
+  ],
+  "count": 1,
+  "source": "示例数据"
+}

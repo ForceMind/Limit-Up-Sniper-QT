@@ -1,0 +1,46 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "series": [
+    {
+      "date": "2025-06-04",
+      "total": 100,
+      "up": 49,
+      "down": 50,
+      "limit_up": 5,
+      "limit_down": 2,
+      "avg_chg": 0.004,
+      "median_chg": 0.003,
+      "net_advances": -1,
+      "adl": -4
+    },
+    {
+      "date": "2025-06-05",
+      "total": 100,
+      "up": 58,
+      "down": 40,
+      "limit_up": 5,
+      "limit_down": 2,
+      "avg_chg": 0.004,
+      "median_chg": 0.003,
+      "net_advances": 18,
+      "adl": 14
+    }
+  ],
+  "regime": {
+    "regime": "neutral",
+    "median_chg_5d": 0.002,
+    "up_down_ratio_5d": 1.21,
+    "latest": {
+      "date": "2025-06-05",
+      "total": 100,
+      "up": 58,
+      "down": 40,
+      "limit_up": 5,
+      "limit_down": 2,
+      "avg_chg": 0.004,
+      "median_chg": 0.003,
+      "net_advances": 18,
+      "adl": 14
+    }
+  }
+}

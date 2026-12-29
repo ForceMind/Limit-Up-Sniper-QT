@@ -1,0 +1,44 @@
+{
+  "trades": [
+    {
+      "id": "demo-trade-1",
+      "date": "2025-06-04",
+      "time": "10:15",
+      "side": "BUY",
+      "code": "600000",
+      "name": "示例股票B",
+      "price": 9.5,
+      "qty": 100,
+      "amount": 950.0,
+      "fee": 2.0,
+      "reason": "演示开仓"
+    },
+    {
+      "id": "demo-trade-2",
+      "date": "2025-06-04",
+      "time": "11:00",
+      "side": "BUY",
+      "code": "000001",
+      "name": "示例股票A",
+      "price": 15.0,
+      "qty": 100,
+      "amount": 1500.0,
+      "fee": 2.0,
+      "reason": "演示开仓"
+    },
+    {
+      "id": "demo-trade-3",
+      "date": "2025-06-05",
+      "time": "10:15",
+      "side": "SELL",
+      "code": "600000",
+      "name": "示例股票B",
+      "price": 9.8,
+      "qty": 100,
+      "amount": 980.0,
+      "fee": 2.0,
+      "realized_pnl": 26,
+      "reason": "演示平仓"
+    }
+  ]
+}

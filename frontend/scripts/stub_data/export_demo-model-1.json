@@ -1,0 +1,45 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "model": {
+    "genome": {
+      "strategy_id": "example_ma_golden_cross",
+      "params": {},
+      "holding_days": 3,
+      "max_positions": 4,
+      "max_exposure_pct": 0.8,
+      "position_sizing": "equal",
+      "stop_loss": null
+    },
+    "metrics": {
+      "sharpe": 0.6,
+      "total_return": 0.03,
+      "annual_return": 0.04,
+      "max_drawdown": 0.02,
+      "win_rate": 0.55,
+      "n_trades": 20,
+      "dsr": 0.3,
+      "dsr_evaluated": true,
+      "dsr_significant": false,
+      "n_trials": 2,
+      "pbo": null
+    },
+    "window": {
+      "start": "2025-06-04",
+      "end": "2025-06-05"
+    },
+    "note": "合成示例模型，未训练",
+    "trial_started_at": "2025-06-04T10:00:00",
+    "lineage": {},
+    "backtest_curve": [
+      {
+        "date": "2025-06-04",
+        "equity": 1.0
+      },
+      {
+        "date": "2025-06-05",
+        "equity": 1.03
+      }
+    ],
+    "artifact_digests": {}
+  }
+}

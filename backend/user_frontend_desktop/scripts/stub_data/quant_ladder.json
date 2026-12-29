@@ -1,0 +1,34 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "as_of": "2025-06-05",
+  "tiers": [
+    {
+      "boards": 2,
+      "count": 1,
+      "stocks": [
+        {
+          "symbol": "sz.000001",
+          "code": "000001",
+          "name": "示例股票A",
+          "change_pct": 0.1,
+          "status": "limit_up",
+          "boards": 2,
+          "seal_amount": 250000,
+          "first_seal_time": "100500",
+          "break_count": 0,
+          "turnover_rate": 2.3
+        }
+      ]
+    }
+  ],
+  "source": "示例数据",
+  "promotion_rates": {
+    "1": 30.0,
+    "2": 15.0
+  },
+  "counts": {
+    "up": 5,
+    "down": 2
+  },
+  "sealed_ready": false
+}

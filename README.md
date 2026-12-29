@@ -1,39 +1,46 @@
-# Limit Up Sniper QT
+# Limit-Up-Sniper-QT
 
-本地单用户模拟交易与模型接口。保留 QT 0.1.349 手动模拟盘、资产卡片、金额格式、输入校验与费用计算。使用内存账本和示例模型。无需密钥，无外部行情或真实订单连接。
+涨停狙击手 QT · 0.1.349。面向 A 股研究和模拟交易，包含 React 管理端、Vue 移动端和桌面端、FastAPI 后端、数据同步、选股、策略回测、模型管理、交易模拟、跟随与风险控制。
 
-## 运行
+## 本地运行
 
-使用 Python 3.12、Node.js 22 或以上和 npm。在仓库根目录执行以下命令。首次安装依赖需要访问 npm。
+建议用 Python 3.12、uv、Node.js 22 和 pnpm。复制根目录的 `.env.example` 为 `.env`，设置自己的强密码 `AUTH_PASSWORD`。只在首次初始化时读取，已有密码不会被覆盖。请使用空的数据目录，避免直接挂载已有系统的数据。
 
-~~~sh
-npm ci --ignore-scripts
-npm run build
-python -m unittest
-python server.py
-~~~
+```sh
+cd frontend
+pnpm install --frozen-lockfile
+pnpm build
+cd ../backend/user_frontend_desktop
+pnpm install --frozen-lockfile
+pnpm build
+cd ..
+uv sync --frozen --extra dev --no-install-project
+uv run --no-sync python -m uvicorn app.main:app --host 127.0.0.1 --port 3018
+```
 
-访问 http://127.0.0.1:8765 。使用示例代码 000001、价格 10、数量 100 买入，现金应为 998994.99，当日可卖为零。以本地自然日模拟次日解锁，不识别休市。按最后一次手动成交价估值，费率仅供演示。所有标签页共用本次进程的状态，重启清空。请勿对外提供服务。
+- 管理端 [http://127.0.0.1:3018/admin/](http://127.0.0.1:3018/admin/) 默认管理员名为 `admin`。用户端 [http://127.0.0.1:3018/](http://127.0.0.1:3018/) 按设备选择桌面或移动界面，用户账户单独注册。移动端无需构建。
+- 本地开发可用 `dev.sh` 或 `dev.ps1`。容器方式在配置好根目录的 `.env` 后运行 `docker compose up --build`，默认只绑定回环地址。Windows 桌面打包入口是 `packaging/sniper.spec`，需先完成两项前端构建。
+- 不配置模型、券商或云端凭据也可构建和运行。首次启动没有行情、交易记录或历史模型。通过数据设置配置自己的行情源与授权，再同步数据。必盈使用 `BIYING_LICENSE`。扩展数据可以本地导入。自备的席位映射放在 `data/imports/lhb_seats.json`。不提供行情转售、交易建议或收益承诺。
+- 管理端选股和模型库提供五个带“示例”标识的指标规则，可结合本地行情选股、回测并查看模拟账户。示例标识使用独立的 `example_` 前缀。模型播种只创建候选，沿用模型上架校验。导入模型时也需要对应的策略实现和产物。
+- AI 分析按需设置自己的服务地址、模型与密钥。默认限额如下。
 
-## 模型与 HTTP 接口
+```dotenv
+AI_DAILY_BUDGET_CNY=6.0
+AI_DAILY_MAX_CALLS=1500
+```
 
-在模型管理中启动示例模型，点击「验证示例行情」可见 HOLD。停止后可归档和重新启用。通过「导入模型」选择 examples/models.json。再次导入会跳过已有标识。每次最多 100 个条目、64 KiB。导入只接受 id、name、adapter 三个字段，遇到不合法的新条目会取消整批导入。归档后可删除模型及该模型的模拟账户。
+## 模型和模拟交易边界
 
-扩展时在 Registry.factories 中登记可信本地适配器工厂，或用 Registry.register 直接注册实例。evaluate(quote) 收到 code 和 price，返回含 signal 的字典。HOLD 仅记录响应，BUY 或 SELL 需提供整数 qty，仅在显式调用时以输入的价格更新该模型的独立模拟账户。导入文件不能指定可执行代码或模块路径。
+本仓不包含专有模型、权重、研究数据、自动评分规则或券商下单实现。账户下单、外部目标组合调仓和跟随均写入本地模拟账本。历史补录需显式授权，使用提交时的行情，无法代替历史回测。模型评分、神经元历史和研究看板可读取自备数据，不会生成虚假结果。
 
-请求体使用 application/json。输入错误返回 HTTP 400 和 reason。
+- 选股引擎、回测、市场宽度、板块涨跌排名、模型元数据、产物校验与模拟账户可独立使用。市场状态展示基于近五日涨跌中位数和涨跌家数，行业轮动显示两日名次变化。示例规则和公开统计与自定义模型信号可能不同。
+- 专属推理、训练与进化、盘中自动信号、择时、概念阶段分类及部分解释功能需要本地模型实现。未配置时返回不可用状态、空历史或缺少产物说明。应通过可信本地 Python 包接入，设置进程环境变量 `QT_PRIVATE_MODELS_PACKAGE` 为包的导入名。该包会在应用进程内执行，仅加载自己信任的实现。各服务调用签名见 `backend/app/services/nn_resolver.py` 及其调用方，合成接口测试见 `backend/tests/test_neural_adapter.py`。
+- 盘中提供方的 `intraday_signal.close_positions(app_state, data_dir)` 可在开仓检查之前处理退出，`poll_once(app_state, data_dir)` 在通过检查后处理开仓。模型文件吸收检查内容摘要与伴随声明，并由提供方的 `artifacts.validate_gate(payload)` 进行专属校验。
+- 远程任务需要单独配置 `REMOTE_API_KEY`。本仓不附带外部更新、备份或部署代理。需要此类代理的按钮不会自行完成更新或重启。迁移需要操作者自备目标实例、独立挂载目录和重启机制。
+- 运行时数据、密钥、备份和个人模型都应留在版本控制之外。
 
-| 方法 | 路径 | 输入或用途 |
-| --- | --- | --- |
-| GET | /api/paper/account | 资产、持仓、最近 50 笔成交 |
-| POST | /api/paper/buy 或 /api/paper/sell | `{"code":"000001","price":10,"qty":100}` |
-| POST | /api/paper/reset | `{}` 清空模拟记录 |
-| GET | /api/models | models 数组和 market_holidays 空数组 |
-| POST | /api/models/import | 见 examples/models.json |
-| GET | /api/models/demo | 模型详情 |
-| GET | /api/models/demo/account | 模型独立模拟账户 |
-| DELETE | /api/models/demo | 删除已归档模型及其模拟记录 |
-| POST | /api/models/demo/status | `{"status":"running"}`，候选 candidate 可切换至 running 或 archived，二者可回到 candidate |
-| POST | /api/models/demo/evaluate | `{"code":"000001","price":10}`，仅试运行状态可用 |
+## 验证
 
-源代码按 MIT 许可发布，原始版权声明见 LICENSE。依赖项沿用各自许可证。
+在 `backend` 内运行 `uv run --no-sync pytest tests`。Windows 进程诊断用例需要可选的 psutil，路径保护测试需要允许创建符号链接或 NTFS 目录联接。前端在 `frontend` 内运行 `pnpm test` 和 `pnpm build`，在 `backend/user_frontend_desktop` 内运行 `pnpm build`。在根目录运行 `python scripts/check_user_frontend.py` 检查移动端内联脚本。
+
+项目遵循 [MIT 许可证](LICENSE)。移动端随附库的许可见 [第三方声明](backend/user_frontend/static/vendor/THIRD_PARTY_LICENSES.txt)。

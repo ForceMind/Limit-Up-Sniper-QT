@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === §6.0 设计语言 CSS variables ===
+ * 暗色为默认(html.dark) / 亮色用 :root 反转
+ * HSL 形式以兼容 Tailwind alpha-value 语法
+ */
+:root {
+  /* 亮色(默认) — 涨停狙击手红白配色 */
+  --base: 0 0% 99%;          /* #FCFCFC 近白 */
+  --surface: 0 0% 100%;      /* #FFFFFF */
+  --elevated: 0 20% 97%;     /* 极淡暖白 */
+  --border: 220 13% 87%;     /* #D4D4D8 与原用户终端一致 */
+  --fg-primary: 240 6% 10%;  /* #18181B */
+  --fg-secondary: 240 4% 35%;/* #52525B */
+  --fg-muted: 240 5% 60%;    /* muted 稍加深(白底可读性) */
+  --accent: 0 72% 46%;       /* #DC2626 涨停红(品牌色) */
+  --bull: 0 72% 46%;         /* 红涨: 与 --accent 同值。51% 时白底 4.80 但顶栏「满仓/强势」徽章(10% 自身叠白)只有 4.12 达不到 AA 4.5; 46% → 白底 5.61 / 徽章 4.77 */
+  --bear: 152 67% 30%;       /* 绿跌(白底加深到 30%: 40% 时与白底只有 2.98:1, 达不到 WCAG AA 4.5) */
+  --warning: 30 90% 34%;     /* 深琥珀: 白底黄字可读(用户反馈黄色看不清) */
+  --danger: 0 72% 51%;
+}
+
+html.dark {
+  /* 黑夜模式(可切换) */
+  --base: 240 5% 5%;         /* #0A0A0B */
+  --surface: 240 7% 10%;     /* #18181B 略亮一点,与 base 对比清晰 */
+  --elevated: 240 9% 14%;    /* #212126 */
+  --border: 240 5% 22%;      /* #353539 边框加亮,易识别 */
+  --fg-primary: 0 0% 98%;    /* #FAFAFA */
+  --fg-secondary: 240 5% 78%;/* #C4C4CB 大幅提亮 — 子标题/导航非激活态 */
+  --fg-muted: 240 5% 58%;    /* #8E8E96 muted 提亮 — 辅助提示 */
+  --accent: 0 72% 56%;       /* 涨停红(暗底提亮) */
+  --bull: 4 87% 60%;
+  --bear: 152 67% 45%;
+  --warning: 32 95% 50%;
+  --danger: 4 87% 60%;
+}
+
+/* 价格 / 数字一律等宽 */
+.scrollbar-gutter-stable { scrollbar-gutter: stable; }
+
+/* 全局滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: hsl(var(--border) / 0.72);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--accent) / 0.75);
+  background-clip: content-box;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+.num { font-family: theme('fontFamily.mono'); font-variant-numeric: tabular-nums; }
+
+/* 默认 1px 细分隔线(暗色用边框区分层次,不用 shadow) */
+* { border-color: hsl(var(--border)); }
+
+body {
+  background: hsl(var(--base));
+  color: hsl(var(--fg-primary));
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  /* 暗色模式不用 antialiased — 让字形保持饱满,不发虚 */
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+
+button:not([class*="text-left"]):not(.btn-wrap) { white-space: nowrap; }
+
+
+.app-viewport { height: 100vh; }
+@supports (height: 100dvh) { .app-viewport { height: 100dvh; } }
+
+/* ② 表格看不全且不能左右滑: 大量表格是 w-full 裸表格, 手机上列被压扁而不是溢出。
+ *   窄屏下把 table 自身变成横向滚动容器 + 单元格禁折行(否则永远压扁不溢出),
+ *   长文单元格截断出省略号(可横滚看其他列, 明细有各自的展开交互)。
+ *   仅 <768px 生效, 桌面完全不变。代价: 个别 sticky 表头在手机上失去吸附(表格自身
+ *   成了滚动容器), 属可接受降级 —— 看得全比吸附重要。 */
+@media (max-width: 767px) {
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  th, td { white-space: nowrap; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; }
+}

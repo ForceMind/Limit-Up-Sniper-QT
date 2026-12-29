@@ -1,0 +1,62 @@
+{
+  "models": [
+    {
+      "id": "demo-model-1",
+      "name": "MA 金叉 · 示例",
+      "source": "manual",
+      "status": "running",
+      "listed": true,
+      "strategy_id": "example_ma_golden_cross",
+      "model_kind": "daily",
+      "initial_capital": 50000.0,
+      "cash": 48524.0,
+      "positions": [
+        {
+          "code": "000001",
+          "symbol": "sz.000001",
+          "name": "示例股票A",
+          "qty": 100,
+          "entry_date": "2025-06-04",
+          "entry_price": 15.0,
+          "cost_price": 15.0,
+          "last_price": 15.5,
+          "cost_amount": 1502.0,
+          "available_qty": 100
+        }
+      ],
+      "created_at": "2025-06-04T09:00:00",
+      "listed_at": "2025-06-05T09:00:00",
+      "updated_at": "2025-06-05T15:00:00",
+      "training": {
+        "data_start": "2025-06-04",
+        "data_end": "2025-06-05"
+      },
+      "equity": {
+        "curve": [
+          {
+            "date": "2025-06-04",
+            "equity": 49998.0
+          },
+          {
+            "date": "2025-06-05",
+            "equity": 50074.0
+          }
+        ]
+      },
+      "decisions": {
+        "recent": [
+          {
+            "id": "demo-decision-1",
+            "model_id": "demo-model-1",
+            "model_name": "MA 金叉 · 示例",
+            "ts": "2025-06-04T11:00:00",
+            "code": "000001",
+            "name": "示例股票A",
+            "decision": "bought",
+            "reason": "演示决策"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "items": [
+    {
+      "symbol": "sz.000001",
+      "name": "示例股票A",
+      "date": "2025-06-05",
+      "net_amount": 2700000,
+      "buy_amount": 6800000,
+      "sell_amount": 4100000
+    }
+  ],
+  "total": 1,
+  "latest_date": "2025-06-05"
+}

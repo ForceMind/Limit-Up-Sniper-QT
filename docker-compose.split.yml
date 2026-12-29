@@ -1,0 +1,36 @@
+
+services:
+  app:
+    environment:
+      APP_ROLE: api
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-}
+    mem_limit: 1200m
+    stop_grace_period: 30s
+
+  worker:
+    image: ${QT_IMAGE:-qt-local:0.1.349}
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Shanghai
+      DATA_DIR: /app/data
+      APP_ROLE: worker
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+      - ./tiers.yaml:/app/tiers.yaml:ro
+    mem_limit: 4500m
+    stop_grace_period: 60s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3018/health', timeout=8)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 90s

@@ -1,0 +1,11 @@
+node_modules
+dist
+.vite
+*.log
+.DS_Store
+
+# tsconfig.node.json 的 composite 构建产物(2026-08-09 审查): vite.config.ts 的
+# .js/.d.ts 编译产物此前落在源码同目录且被误 commit, 造成双真源。tsconfig.node.json
+# 已改用 declarationDir 把 .d.ts 挪到 node_modules 下, 这里兜底防止再被误加。
+vite.config.js
+vite.config.d.ts

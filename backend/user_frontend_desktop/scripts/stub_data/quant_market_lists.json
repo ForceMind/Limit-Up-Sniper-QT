@@ -1,0 +1,84 @@
+{
+  "_README": "合成开发示例，全部为虚构数据。",
+  "as_of": "2025-06-05",
+  "distribution": [
+    {
+      "label": "涨停",
+      "count": 5,
+      "pct": 5.0
+    },
+    {
+      "label": "0~3%",
+      "count": 53,
+      "pct": 53.0
+    },
+    {
+      "label": "-3~0%",
+      "count": 38,
+      "pct": 38.0
+    },
+    {
+      "label": "跌停",
+      "count": 2,
+      "pct": 2.0
+    },
+    {
+      "label": "平盘",
+      "count": 2,
+      "pct": 2.0
+    }
+  ],
+  "top_gainers": [
+    {
+      "symbol": "sz.000001",
+      "name": "示例股票A",
+      "close": 15.5,
+      "change_pct": 0.1,
+      "amount": 4200000,
+      "turnover_rate": 3.0,
+      "board": "示例板块"
+    }
+  ],
+  "top_losers": [
+    {
+      "symbol": "sh.600000",
+      "name": "示例股票B",
+      "close": 9.6,
+      "change_pct": -0.05,
+      "amount": 1800000,
+      "turnover_rate": 1.2,
+      "board": "示例板块"
+    }
+  ],
+  "turnover_leaders": [
+    {
+      "symbol": "sz.000001",
+      "name": "示例股票A",
+      "close": 15.5,
+      "change_pct": 0.1,
+      "amount": 4200000,
+      "turnover_rate": 3.0,
+      "board": "示例板块"
+    }
+  ],
+  "active_leaders": [
+    {
+      "symbol": "sz.000001",
+      "name": "示例股票A",
+      "close": 15.5,
+      "change_pct": 0.1,
+      "amount": 4200000,
+      "turnover_rate": 3.0,
+      "board": "示例板块"
+    },
+    {
+      "symbol": "sh.600000",
+      "name": "示例股票B",
+      "close": 9.6,
+      "change_pct": -0.05,
+      "amount": 1800000,
+      "turnover_rate": 1.2,
+      "board": "示例板块"
+    }
+  ]
+}
