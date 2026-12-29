@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+:root {
+
+  --base: 0 0% 99%;
+  --surface: 0 0% 100%;
+  --elevated: 0 20% 97%;
+  --border: 220 13% 87%;
+  --fg-primary: 240 6% 10%;
+  --fg-secondary: 240 4% 35%;
+  --fg-muted: 240 5% 60%;
+  --accent: 0 72% 46%;
+  --bull: 0 72% 46%;
+  --bear: 152 67% 30%;
+  --warning: 30 90% 34%;
+  --danger: 0 72% 51%;
+}
+body {background:hsl(var(--base));color:hsl(var(--fg-primary))}
