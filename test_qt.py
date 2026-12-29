@@ -33,19 +33,32 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(a.trades, [])
         self.assertEqual(a.cash, 1_000_000)
 
+    def test_model_orders_are_isolated(self):
+        class Example:
+            def evaluate(self, quote):
+                return {'signal': 'BUY', 'qty': 100}
+        reg = server.Registry()
+        reg.factories['sample'] = Example
+        reg.import_models({'models': [dict(id='sample', name='sample', adapter='sample')]})
+        reg.action('sample', 'status', {'status': 'running'})
+        reg.action('sample', 'evaluate', dict(code='000001', price=10))
+        self.assertEqual(reg.snapshot('sample')['cash'], 998994.99)
+        self.assertEqual(reg.snapshot('demo')['recent_trades'], [])
+        self.assertEqual(server.account.snapshot()['recent_trades'], [])
+
     def test_http(self):
         server.registry = server.Registry()
         server.account = PaperAccount()
         with HTTPServer(('127.0.0.1', 0), server.Handler) as http:
             thread = threading.Thread(target=http.serve_forever, daemon=True)
             thread.start()
-            def call(path, body=None, status=200, origin=None):
+            def call(path, body=None, status=200, origin=None, method=None):
                 headers = {'Content-Type': 'application/json'}
                 if origin:
                     headers['Origin'] = origin
                 conn = HTTPConnection(*http.server_address, timeout=3)
                 try:
-                    conn.request('POST' if body is not None else 'GET', '/api/' + path,
+                    conn.request(method or ('POST' if body is not None else 'GET'), '/api/' + path,
                                  json.dumps(body) if body is not None else None, headers)
                     r = conn.getresponse()
                     self.assertEqual(r.status, status)
@@ -55,7 +68,20 @@ class SimulatorTests(unittest.TestCase):
                     conn.close()
             try:
                 quote = dict(code='000001', price=10)
-                self.assertEqual(call('models')[0]['status'], 'candidate')
+                self.assertEqual(call('models')['models'][0]['status'], 'candidate')
+                item = dict(id='example', name='Example', adapter='demo')
+                invalid = dict(item, id='bad', adapter='unknown')
+                call('models/import', {'models': [item, invalid]}, 400)
+                call('models/example', status=404)
+                call('models/import', {'models': [dict(item, code='invalid')]}, 400)
+                self.assertEqual(call('models/import', {'models': [item, item]})['skipped'], 1)
+                self.assertEqual(call('models/example')['status'], 'candidate')
+                self.assertEqual(call('models/example/account')['positions'], [])
+                call('models/example', status=409, method='DELETE')
+                call('models/example/status', {'status': 'archived'})
+                call('models/example', status=403, method='DELETE', origin='http://example.invalid')
+                call('models/example', method='DELETE')
+                call('models/example/account', status=404)
                 call('models/demo/evaluate', quote, 400)
                 call('models/demo/status', {'status': 'running'})
                 self.assertEqual(call('models/demo/evaluate', quote)['signal'], 'HOLD')

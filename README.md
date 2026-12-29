@@ -17,7 +17,9 @@ python server.py
 
 ## 模型与 HTTP 接口
 
-在模型管理中启动示例模型，点击「验证示例行情」可见 HOLD。停止后可归档和重新启用。示例只响应显式调用，不自动下单。扩展时调用 Registry.register，传入唯一标识、名称和提供 evaluate(quote) 的本地适配器。返回值应为含 signal 字符串的 JSON 对象。仅注册可信代码。
+在模型管理中启动示例模型，点击「验证示例行情」可见 HOLD。停止后可归档和重新启用。通过「导入模型」选择 examples/models.json。再次导入会跳过已有标识。每次最多 100 个条目、64 KiB。导入只接受 id、name、adapter 三个字段，遇到不合法的新条目会取消整批导入。归档后可删除模型及该模型的模拟账户。
+
+扩展时在 Registry.factories 中登记可信本地适配器工厂，或用 Registry.register 直接注册实例。evaluate(quote) 收到 code 和 price，返回含 signal 的字典。HOLD 仅记录响应，BUY 或 SELL 需提供整数 qty，仅在显式调用时以输入的价格更新该模型的独立模拟账户。导入文件不能指定可执行代码或模块路径。
 
 请求体使用 application/json。输入错误返回 HTTP 400 和 reason。
 
@@ -26,7 +28,11 @@ python server.py
 | GET | /api/paper/account | 资产、持仓、最近 50 笔成交 |
 | POST | /api/paper/buy 或 /api/paper/sell | `{"code":"000001","price":10,"qty":100}` |
 | POST | /api/paper/reset | `{}` 清空模拟记录 |
-| GET | /api/models | 已注册模型 |
+| GET | /api/models | models 数组和 market_holidays 空数组 |
+| POST | /api/models/import | 见 examples/models.json |
+| GET | /api/models/demo | 模型详情 |
+| GET | /api/models/demo/account | 模型独立模拟账户 |
+| DELETE | /api/models/demo | 删除已归档模型及其模拟记录 |
 | POST | /api/models/demo/status | `{"status":"running"}`，候选 candidate 可切换至 running 或 archived，二者可回到 candidate |
 | POST | /api/models/demo/evaluate | `{"code":"000001","price":10}`，仅试运行状态可用 |
 

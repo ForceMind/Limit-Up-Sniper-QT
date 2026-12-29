@@ -17,9 +17,9 @@ export function toast(message:string, kind:'success'|'error') {
   el.textContent = message
 }
 
-async function request<T>(path:string, body?:object):Promise<T> {
+async function request<T>(path:string, body?:object, method='POST'):Promise<T> {
   const r = await fetch('/api/' + path, body ? {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+    method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
   } : {})
   const data = await r.json()
   if (!r.ok) throw new Error(data.reason || '请求失败')
@@ -32,7 +32,10 @@ function order(side:string) {
 export const api = {
   paperAccount:()=>request<Account>('paper/account'),
   paperBuy:order('buy'), paperSell:order('sell'),
-  models:()=>request<Model[]>('models'),
+  models:async()=>(await request<{models:Model[]}>('models')).models,
+  modelsImport:(body:Record<string,unknown>)=>request<{imported:number;skipped:number;failed:number}>('models/import',body),
+  remove:(id:string)=>request('models/'+id,{},'DELETE'),
+  account:(id:string)=>request<Account>('models/'+id+'/account'),
   status:(id:string,status:Model['status'])=>request<Model>('models/'+id+'/status',{status}),
   evaluate:(id:string)=>request<{signal:string}>('models/'+id+'/evaluate',{code:'000001',price:10})
 }
