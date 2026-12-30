@@ -45,6 +45,10 @@
 
 上述基线已有验证记录包括后端 13 项测试通过、移动端四个时区测试通过、移动端脚本检查通过及管理端构建通过。
 
+## Linux CPU 合成推理基准
+
+运行入口为 [Synthetic CPU inference](https://github.com/ForceMind/Limit-Up-Sniper-QT/actions/workflows/synthetic-cpu.yml)。以运行摘要及其对应的源码 SHA 为准，数据和假权重在运行进程内生成。
+
 ## 已知缺口
 
 - 最近三项修复尚无实际浏览器页面验收记录。

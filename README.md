@@ -47,4 +47,10 @@ AI_DAILY_MAX_CALLS=1500
 
 公开版回归覆盖六个示例的策略详情与合成行情回测（`backend/tests/test_public_examples.py`），以及模型结构页所用接口的未配置、读取失败与有效报告响应（`backend/tests/test_model_structure.py`）。移动端历史成交与已清仓记录按上海自然日筛选，在根目录运行 `node --test backend/tests/mobile_dates.test.mjs` 验证跨时区和跨日边界。
 
+### Linux CPU 合成推理
+
+从 GitHub Actions 手动运行 [Synthetic CPU inference](https://github.com/ForceMind/Limit-Up-Sniper-QT/actions/workflows/synthetic-cpu.yml)。工作流使用标准 `ubuntu-24.04` 运行器和固定版本的 NumPy、threadpoolctl，通过 QT 可选模型解析器加载测试用提供方。
+
+每组处理 5,200 行确定性合成行情和种子生成的假权重。工作流比较批量 32、256、5,200 与 1、4 个逻辑 CPU 和对应 BLAS 线程，校验数值、接口和异常输入，并在运行摘要报告耗时、吞吐、进程 CPU 时间、CPU 占用及峰值 RSS。结果仅适用于该合成负载和当次运行环境。复查基线见 [接手记录](HANDOFF.md)。
+
 项目遵循 [MIT 许可证](LICENSE)。移动端随附库的许可见 [第三方声明](backend/user_frontend/static/vendor/THIRD_PARTY_LICENSES.txt)。

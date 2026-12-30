@@ -1,0 +1,40 @@
+name: Synthetic CPU inference
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned benchmark dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/synthetic-cpu"
+          "$RUNNER_TEMP/synthetic-cpu/bin/python" -m pip --disable-pip-version-check install --only-binary=:all: numpy==2.2.6 threadpoolctl==3.6.0
+      - name: Verify adapter and benchmark CPU inference
+        working-directory: backend
+        shell: bash
+        run: |
+          bench_python="$RUNNER_TEMP/synthetic-cpu/bin/python"
+          {
+            printf '## Synthetic CPU inference\n\n'
+            printf 'Commit: `%s` · runner: `ubuntu-24.04` · Python: `%s`\n\n' "$GITHUB_SHA" "$("$bench_python" --version)"
+            printf '5200 synthetic rows, 11 measured passes after one warm-up per case. CPU %% is relative to one logical CPU. RSS is the Linux process high-water mark including setup and validation.\n\n'
+            printf '| CPUs/BLAS threads | Batch | Wall p50 ms | Wall p95 ms | Rows/s at p50 | CPU p50 ms | CPU %% | Peak RSS MiB |\n'
+            printf '|---:|---:|---:|---:|---:|---:|---:|---:|\n'
+            for cpus in 1 4; do
+              mask="$("$bench_python" -c 'import os,sys; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:int(sys.argv[1])])))' "$cpus")"
+              for batch in 32 256 5200; do
+                OPENBLAS_NUM_THREADS="$cpus" taskset -c "$mask" "$bench_python" -m scripts.benchmark_synthetic_cpu --cpus "$cpus" --batch "$batch"
+              done
+            done
+            printf '\nPassed: seeded data and weights reproducibility, float64 reference agreement, resolver availability and dispatch, and invalid shape, dtype and non-finite input rejection.\n'
+            printf '\nThese measurements apply to this synthetic workload on this runner.\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
