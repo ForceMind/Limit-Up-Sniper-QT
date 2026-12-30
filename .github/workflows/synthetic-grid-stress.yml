@@ -17,7 +17,7 @@ jobs:
       - name: Install pinned benchmark dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/grid-stress"
-          "$RUNNER_TEMP/grid-stress/bin/python" -m pip --disable-pip-version-check --no-cache-dir --only-binary=:all: numpy==2.2.6 threadpoolctl==3.6.0
+          "$RUNNER_TEMP/grid-stress/bin/python" -m pip --disable-pip-version-check --no-cache-dir install --only-binary=:all: numpy==2.2.6 threadpoolctl==3.6.0
       - name: Validate and time the random grid
         working-directory: backend
         shell: bash
