@@ -1,0 +1,58 @@
+# 项目交接
+
+## 当前基线
+
+| 项目 | 内容 |
+|---|---|
+| 仓库 | [ForceMind/Limit-Up-Sniper-QT](https://github.com/ForceMind/Limit-Up-Sniper-QT) |
+| 分支 | `main` |
+| 应用版本 | `0.1.349` |
+| 功能基线 | `08a0858ad51478ae6d8fb461bedddb2dcb828cd2` |
+
+启动和依赖安装见 [README.md](README.md)，模块关系见 [ARCHITECTURE.md](ARCHITECTURE.md)，维护约定见 [MEMORY.md](MEMORY.md)。
+
+## 当前可用能力
+
+- React 管理端、Vue 桌面用户端及移动用户端。
+- 行情同步、指标计算、选股和策略回测。
+- 六个公开指标示例及候选模型播种。
+- 模型元数据管理、产物校验和本地模型适配。
+- 模拟账户、交易记录、持仓及跟随功能。
+- 可选研究报告展示及未配置状态提示。
+
+## 最近修复
+
+[08a0858](https://github.com/ForceMind/Limit-Up-Sniper-QT/commit/08a0858ad51478ae6d8fb461bedddb2dcb828cd2) 包含以下修复。
+
+1. 注册收盘价高于 MA20 示例，使六个示例均可获取策略详情并执行回测。
+2. 修复模型结构页缺少研究报告时的渲染错误，区分未配置和读取失败。
+3. 修复移动端历史成交和已清仓记录的跨时区日期筛选偏移。
+
+## 针对性验证
+
+在 `backend` 目录执行后端回归。
+
+    uv run --no-sync pytest tests/test_public_examples.py tests/test_strategy_schema.py tests/test_seed_public_models.py tests/test_model_structure.py
+
+在仓库根目录执行移动端检查。
+
+    node --test backend/tests/mobile_dates.test.mjs
+    python scripts/check_user_frontend.py
+
+在 `frontend` 目录执行管理端构建。
+
+    pnpm build
+
+上述基线已有验证记录包括后端 13 项测试通过、移动端四个时区测试通过、移动端脚本检查通过及管理端构建通过。
+
+## 已知缺口
+
+- 最近三项修复尚无实际浏览器页面验收记录。
+- 最近一次回归未覆盖完整后端测试集及桌面端重新构建。
+- 行情数据、模型产物及可选研究报告需要使用者自行准备。
+- 可选模型能力的实际效果取决于所接入的实现和数据。
+- 当前修复提交保持原应用版本，未单独发版。
+
+## 下次接手
+
+先比对 `VERSION`、实际提交与上表基线，再定位本次改变的接口及客户端。若要补做页面验收，在获准的环境中用合成样例核对 MA20 详情与回测、报告缺失及读取错误反馈、跨时区日期筛选。已有构建结果不能替代点击验收。

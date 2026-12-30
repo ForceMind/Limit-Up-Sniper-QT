@@ -1,5 +1,7 @@
 # Limit-Up-Sniper-QT
 
+[项目记忆](MEMORY.md) · [系统架构](ARCHITECTURE.md) · [接手记录](HANDOFF.md) · [变更记录](CHANGELOG.md) · [协作约定](AGENTS.md)
+
 涨停狙击手 QT · 0.1.349。面向 A 股研究和模拟交易，包含 React 管理端、Vue 移动端和桌面端、FastAPI 后端、数据同步、选股、策略回测、模型管理、交易模拟、跟随与风险控制。
 
 ## 本地运行
