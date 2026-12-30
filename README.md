@@ -53,4 +53,10 @@ AI_DAILY_MAX_CALLS=1500
 
 每组处理 5,200 行确定性合成行情和种子生成的假权重。工作流比较批量 32、256、5,200 与 1、4 个逻辑 CPU 和对应 BLAS 线程，校验数值、接口和异常输入，并在运行摘要报告耗时、吞吐、进程 CPU 时间、CPU 占用及峰值 RSS。结果仅适用于该合成负载和当次运行环境。复查基线见 [接手记录](HANDOFF.md)。
 
+### Linux CPU 随机网格压力测试
+
+[Synthetic random grid CPU stress](https://github.com/ForceMind/Limit-Up-Sniper-QT/actions/workflows/synthetic-grid-stress.yml) 是独立的手动工作流。它通过可选模型解析器执行固定种子的随机网格、假权重和索引，测量邻域、跨步状态扫描、条件取值、投影、激活及全量归约。中档执行一轮，高档将首轮输出送入第二轮。
+
+设计维度和复算命令见 [接手记录](HANDOFF.md#linux-cpu-随机网格压力测试)。工作流校验缩小版高精度参考、完整负荷的两路与阶段效果、重复输出和分块一致性。只输出汇总，每组预热一次、计时三次，报告中位数及范围。显式数组字节与 Linux 进程峰值 RSS 分别记录，结果仅适用于当次合成负荷和运行器。
+
 项目遵循 [MIT 许可证](LICENSE)。移动端随附库的许可见 [第三方声明](backend/user_frontend/static/vendor/THIRD_PARTY_LICENSES.txt)。

@@ -62,6 +62,23 @@
 
 CPU 占用以单个逻辑 CPU 为 100%。峰值 RSS 为每个进程的高水位，含准备与校验。六组均通过种子复现、float64 参考比对、接口可用性与调用校验，以及空输入、错误形状和类型、NaN 和无穷值拒绝检查。指标仅适用于这次运行的合成负载。
 
+## Linux CPU 随机网格压力测试
+
+[手动工作流](https://github.com/ForceMind/Limit-Up-Sniper-QT/actions/workflows/synthetic-grid-stress.yml) 通过解析器加载 `backend/scripts/grid_stress_provider.py`。两档均为 256 步 × 256 槽，共 65,536 个网格位置。种子为 7471。
+
+| 档位 | 网格宽度 | 投影中间宽度 | 状态宽度 | 迭代轮数 |
+|---|---:|---:|---:|---:|
+| 中 | 768 | 704 | 512 | 1 |
+| 高 | 960 | 768 | 640 | 2 |
+
+每轮 MAC 计数为邻域四次累计乘加、跳过首步的状态矩阵乘加，以及双向稠密投影乘加。邻域的首项单乘、状态加法、条件取值、非线性和归约不计入 MAC。工作集字节为显式 NumPy 数组和缓冲区的 `nbytes` 总和。进程峰值 RSS 另行测量。
+
+在 `backend` 目录可只复算算量和字节数，无需构建数组或加载 NumPy。
+
+    python -m scripts.benchmark_grid_stress --plan --size medium --block 4096
+    python -m scripts.benchmark_grid_stress --plan --size high --block 1024
+    python -m scripts.benchmark_grid_stress --plan --size high --block 4096
+
 ## 已知缺口
 
 - 最近三项修复尚无实际浏览器页面验收记录。

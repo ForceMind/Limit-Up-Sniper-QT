@@ -1,0 +1,44 @@
+name: Synthetic random grid CPU stress
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned benchmark dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/grid-stress"
+          "$RUNNER_TEMP/grid-stress/bin/python" -m pip --disable-pip-version-check --no-cache-dir --only-binary=:all: numpy==2.2.6 threadpoolctl==3.6.0
+      - name: Validate and time the random grid
+        working-directory: backend
+        shell: bash
+        run: |
+          bench_python="$RUNNER_TEMP/grid-stress/bin/python"
+          run_case() {
+            local cpus="$1" mask
+            shift
+            mask="$("$bench_python" -c 'import os,sys; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:int(sys.argv[1])])))' "$cpus")"
+            OPENBLAS_NUM_THREADS="$cpus" taskset -c "$mask" "$bench_python" -m scripts.benchmark_grid_stress --cpus "$cpus" "$@"
+          }
+          {
+            printf '## Random grid CPU stress\n\n'
+            printf 'Commit: `%s` · standard `ubuntu-24.04`\n\n' "$GITHUB_SHA"
+            printf 'One warm-up and three measured passes per case. Times are in seconds. Peak RSS includes setup and measured passes, before the optional full-output comparison.\n\n'
+            printf 'Aggregates only. See job logs for the same summaries and runner image details.\n\n'
+            printf '```jsonl\n'
+            run_case 1 --size medium --block 4096
+            run_case 1 --size high --block 1024
+            run_case 1 --size high --block 4096 --compare-block
+            run_case 4 --size high --block 4096
+            printf '```\n\n'
+            printf 'Passed: scalar float64 reference, resolver dispatch and errors, full-load checks of both routes and all stages, repeat determinism, and elementwise cross-block agreement.\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
